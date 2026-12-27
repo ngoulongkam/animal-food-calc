@@ -35,7 +35,7 @@ Same layout for both (one composable parameterised by `AnimalType`); only the ca
 - Meals per day (integer field)
 - **Add food** button: pick from the foods saved for this animal on the Food screen (Dog screen shows Dog foods, Cat screen shows Cat foods); can add multiple
   - Each added food gets its own **percentage** input field so I can allocate how much of the diet each food provides
-  - Percentages must total 100 (a single food defaults to 100). Calculate is disabled or shows an error otherwise
+  - A switch chooses how the day is split: **Percentage** (must total 100, a single food defaults to 100) or **Meals** (number of meals per food, must total the Meals per day). Calculate is disabled or shows an error otherwise; see `SPEC.md` section 2.1.1
   - Added foods can be removed
 - **Calculate** button: computes grams of each food to feed; the result appears at the bottom of the screen
 - The last calculated result (per animal) is persisted in SharedPreferences and shown on return

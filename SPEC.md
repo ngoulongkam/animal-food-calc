@@ -95,9 +95,22 @@ The Dog and Cat screens have the same layout and the same output. They differ on
 | Animal weight (kg) | decimal | greater than 0 |
 | Activity level | dropdown | one of the 4 levels for that animal (section 2.2) |
 | Meals per day | integer | 1 or more |
-| Foods | one or more saved foods, each with a percentage | at least 1 food; percentages total 100 |
+| Split by | switch: **Percentage** / **Meals** | default Percentage (section 2.1.1) |
+| Foods | one or more saved foods, each with a percentage **or** a number of meals, depending on the switch | at least 1 food; the values must add up (section 2.1.1) |
 
-A single food defaults to 100%. Each further food defaults to the percentage still left.
+### 2.1.1 Splitting the day between foods
+A switch above the food list chooses how the day is shared between the foods. Only one way is used at a time.
+
+| Split by | Each food has | Must add up to | Defaults |
+|---|---|---|---|
+| **Percentage** (default) | a percentage (decimal) | 100 | first food 100, each further food the percentage still left |
+| **Meals** | a number of meals (whole number, 1 or more) | the **Meals per day** value | first food gets all the meals, each further food the meals still left (0 if none left, which must be corrected) |
+
+- Switching between Percentage and Meals **resets** the food values to the defaults above (the foods themselves stay).
+- In Meals mode, changing **Meals per day** re-checks the total. For example with 4 meals per day, 3 + 1 is valid, 3 + 2 is not.
+- Calculate is disabled and a message shows the current total (for example "Meals must total 4, currently 5") until the values add up.
+- Meals mode is converted to a percentage before calculating: `food percentage = food meals / meals per day x 100`. For 4 meals per day, 3 meals is 75% and 1 meal is 25%, so the grams per day are the same as entering 75% and 25%.
+- The meals-mode values are only used when the switch is on Meals. Meals per day must be filled in in both modes.
 
 ### 2.2 Activity levels and multipliers
 
@@ -126,17 +139,20 @@ A single food defaults to 100%. Each further food defaults to the percentage sti
 ### 2.4 Formulas (same for Dog and Cat)
 1. **RER (Resting Energy Requirement)** = `30 x weight_kg + 70`
 2. **Daily energy requirement (kcal)** = `RER x activity multiplier`
-3. **Grams of a food per day** = `(daily energy requirement / food kcal per gram) x (food percentage / 100)`, **rounded up** to the next whole gram.
-4. **Grams of a food per meal** = `(unrounded grams per day / meals per day)`, **rounded up**.
+3. **Food percentage** = the percentage entered (Percentage mode), or `food meals / meals per day x 100` (Meals mode, section 2.1.1).
+4. **Grams of a food per day** = `(daily energy requirement / food kcal per gram) x (food percentage / 100)`, **rounded up** to the next whole gram.
+5. **Number of meals for a food** = **meals per day** (Percentage mode), or the **food's own number of meals** (Meals mode).
+6. **Grams of a food per meal** = `(unrounded grams per day / number of meals for that food)`, **rounded up**.
 
-With one food at 100% step 3 reduces to `daily energy requirement / kcal per gram`. With several foods, step 3 is applied to each food using its own kcal per gram and percentage.
+With one food at 100% step 4 reduces to `daily energy requirement / kcal per gram`. With several foods, step 4 is applied to each food using its own kcal per gram and percentage.
 
 ### 2.5 Output (shown at the bottom of the screen)
 1. Animal's weight in kg (as entered)
 2. Selected activity level (as entered)
 3. RER (kcal)
 4. Daily energy requirement (kcal)
-5. For each selected food: name, percentage, grams to feed per day, and grams per meal
+5. For each selected food: name, percentage, grams to feed per day, and grams per meal with the number of meals it is split over (for example "14 g per meal x 4")
+6. In Meals mode, the food's number of meals is also shown (for example "3 of 4 meals, 75%")
 
 The last result for each animal (Dog, Cat) is persisted separately in SharedPreferences and shown again when that screen is reopened.
 
@@ -156,6 +172,19 @@ Cat, 4 kg, Neutered Adult (1.2), one food at 100% with 4.0 kcal/g.
 - RER = 30 x 4 + 70 = **190**
 - Daily energy = 190 x 1.2 = **228**
 - Food = 228 / 4.0 = **57 g per day**
+
+### 2.9 Worked example: splitting by percentage or by meals
+Dog with daily energy 308 kcal, **4 meals per day**. Food A has 4.4 kcal/g and Food B has 4.9 kcal/g.
+
+**Split by Percentage:** Food A 75%, Food B 25%.
+- Food A = (308 / 4.4) x 0.75 = 52.5 -> **53 g/day**, per meal 52.5 / 4 = 13.13 -> **14 g per meal x 4**
+- Food B = (308 / 4.9) x 0.25 = 15.71 -> **16 g/day**, per meal 15.71 / 4 = 3.93 -> **4 g per meal x 4**
+
+**Split by Meals:** Food A 3 meals, Food B 1 meal (3 + 1 = 4 meals per day, so 75% and 25%).
+- Food A = **53 g/day** (same as above), per meal 52.5 / 3 = 17.5 -> **18 g per meal x 3**
+- Food B = **16 g/day** (same as above), per meal 15.71 / 1 = **16 g per meal x 1**
+
+The grams per day are the same in both modes. Only the grams per meal differ, because in Meals mode each food is divided by its own number of meals.
 
 ## 3. Rounding
 - Only the final grams values are rounded, and they are rounded **up** (ceiling) per food. RER and daily energy are not rounded in the calculation. Round them only for display.

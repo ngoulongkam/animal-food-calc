@@ -32,6 +32,8 @@ enum class ActivityLevel(val animal: AnimalType, val label: String, val multipli
 data class SelectedFood(
     val food: Food,
     val percentage: Double,
+    /** Set when the day is split by meals: the number of meals this food is fed over. Null when split by percentage. */
+    val meals: Int? = null,
 )
 
 data class FoodAmount(
@@ -39,6 +41,9 @@ data class FoodAmount(
     val percentage: Double,
     val gramsPerDay: Int,
     val gramsPerMeal: Int,
+    /** The number of meals [gramsPerMeal] is for: the food's own meals when split by meals, else the total meals per day. */
+    val meals: Int = 0,
+    val splitByMeals: Boolean = false,
 )
 
 data class CalculationResult(

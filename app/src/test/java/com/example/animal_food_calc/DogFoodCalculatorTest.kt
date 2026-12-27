@@ -34,6 +34,28 @@ class DogFoodCalculatorTest {
     }
 
     @Test
+    fun splitByPercentageAndByMeals_matchSpecExample() {
+        val a = Food("a", "Food A", 4.4)
+        val b = Food("b", "Food B", 4.9)
+        // 4 meals per day, 308 kcal/day (5 kg, Less Active)
+        val byPercent = calculator.calculate(
+            5.0, ActivityLevel.LESS_ACTIVE, 4,
+            listOf(SelectedFood(a, 75.0), SelectedFood(b, 25.0)),
+        )
+        assertEquals(listOf(53, 16), byPercent.foods.map { it.gramsPerDay })
+        assertEquals(listOf(14, 4), byPercent.foods.map { it.gramsPerMeal })
+        assertEquals(listOf(4, 4), byPercent.foods.map { it.meals })
+
+        val byMeals = calculator.calculate(
+            5.0, ActivityLevel.LESS_ACTIVE, 4,
+            listOf(SelectedFood(a, 75.0, meals = 3), SelectedFood(b, 25.0, meals = 1)),
+        )
+        assertEquals(listOf(53, 16), byMeals.foods.map { it.gramsPerDay })
+        assertEquals(listOf(18, 16), byMeals.foods.map { it.gramsPerMeal })
+        assertEquals(listOf(3, 1), byMeals.foods.map { it.meals })
+    }
+
+    @Test
     fun activityMultipliers() {
         assertEquals(
             listOf(1.8, 1.4, 1.2, 1.0),

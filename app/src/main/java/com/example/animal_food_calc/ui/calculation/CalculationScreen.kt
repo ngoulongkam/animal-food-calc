@@ -23,6 +23,9 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -84,6 +87,16 @@ fun CalculationScreen(onBack: () -> Unit, viewModel: CalculationViewModel = hilt
             HorizontalDivider()
             Text("Foods", style = MaterialTheme.typography.titleMedium)
 
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                SplitMode.entries.forEachIndexed { index, mode ->
+                    SegmentedButton(
+                        selected = state.splitMode == mode,
+                        onClick = { viewModel.onSplitModeChange(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(index, SplitMode.entries.size),
+                    ) { Text(mode.label) }
+                }
+            }
+
             state.foods.forEach { entry ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -97,21 +110,27 @@ fun CalculationScreen(onBack: () -> Unit, viewModel: CalculationViewModel = hilt
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
+                    val byMeals = state.splitMode == SplitMode.MEALS
                     OutlinedTextField(
-                        value = entry.percentage,
-                        onValueChange = { filterDecimal(it)?.let { v -> viewModel.onPercentageChange(entry.food.id, v) } },
-                        label = { Text("%") },
+                        value = entry.value,
+                        onValueChange = { text ->
+                            val filtered = if (byMeals) filterInteger(text) else filterDecimal(text)
+                            filtered?.let { viewModel.onValueChange(entry.food.id, it) }
+                        },
+                        label = { Text(if (byMeals) "Meals" else "%") },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = if (byMeals) KeyboardType.Number else KeyboardType.Decimal,
+                        ),
                         modifier = Modifier.width(96.dp),
                     )
                     TextButton(onClick = { viewModel.removeFood(entry.food.id) }) { Text("Remove") }
                 }
             }
 
-            if (state.foods.isNotEmpty() && !state.percentagesValid) {
+            state.splitError?.let { message ->
                 Text(
-                    "Percentages must total 100 (currently ${state.percentageTotal.format()}).",
+                    message,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
@@ -211,12 +230,16 @@ private fun ResultCard(result: CalculationResult) {
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             Text("Food to feed", style = MaterialTheme.typography.titleSmall)
             result.foods.forEach { amount ->
-                ResultRow(
-                    "${amount.foodName} (${amount.percentage.format()}%)",
-                    "${amount.gramsPerDay} g/day",
-                )
+                val share = if (amount.splitByMeals) {
+                    "${amount.meals} of ${result.mealsPerDay} meals, ${amount.percentage.format()}%"
+                } else {
+                    "${amount.percentage.format()}%"
+                }
+                ResultRow("${amount.foodName} ($share)", "${amount.gramsPerDay} g/day")
+                // Results saved before the meals option have no meal count; they used the total meals per day.
+                val mealCount = amount.meals.takeIf { it > 0 } ?: result.mealsPerDay
                 Text(
-                    "${amount.gramsPerMeal} g per meal x ${result.mealsPerDay} meals",
+                    "${amount.gramsPerMeal} g per meal x $mealCount ${if (mealCount == 1) "meal" else "meals"}",
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

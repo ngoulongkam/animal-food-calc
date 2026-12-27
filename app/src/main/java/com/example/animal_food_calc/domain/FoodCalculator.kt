@@ -24,12 +24,15 @@ abstract class RerFoodCalculator : FoodCalculator {
         val rer = 30 * weightKg + 70
         val dailyEnergy = rer * activityLevel.multiplier
         val amounts = foods.map { selected ->
+            val mealCount = selected.meals ?: mealsPerDay
             val gramsPerDay = dailyEnergy / selected.food.kcalPerGram * (selected.percentage / 100)
             FoodAmount(
                 foodName = selected.food.name,
                 percentage = selected.percentage,
                 gramsPerDay = roundUp(gramsPerDay),
-                gramsPerMeal = roundUp(gramsPerDay / mealsPerDay),
+                gramsPerMeal = roundUp(gramsPerDay / mealCount),
+                meals = mealCount,
+                splitByMeals = selected.meals != null,
             )
         }
         return CalculationResult(weightKg, activityLevel, mealsPerDay, rer, dailyEnergy, amounts)
