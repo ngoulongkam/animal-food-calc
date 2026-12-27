@@ -26,7 +26,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.font.FontWeight
+import com.example.animal_food_calc.ui.common.SectionCard
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -55,19 +62,27 @@ fun FoodScreen(onBack: () -> Unit, viewModel: FoodViewModel = hiltViewModel()) {
     val form by viewModel.form.collectAsStateWithLifecycle()
     val foods by viewModel.foods.collectAsStateWithLifecycle()
 
-    Scaffold(topBar = { AppTopBar("Food", onBack) }) { padding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = { AppTopBar("Food", onBack) },
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+          SectionCard(title = "Add a food") {
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 AnimalType.entries.forEachIndexed { index, animal ->
                     SegmentedButton(
                         selected = form.animal == animal,
                         onClick = { viewModel.onAnimalChange(animal) },
+                        colors = SegmentedButtonDefaults.colors(
+                            activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                            activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        ),
                         shape = SegmentedButtonDefaults.itemShape(index, AnimalType.entries.size),
                     ) { Text(animal.label) }
                 }
@@ -97,34 +112,54 @@ fun FoodScreen(onBack: () -> Unit, viewModel: FoodViewModel = hiltViewModel()) {
                 enabled = form.canSave,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Save") }
+          }
 
-            HorizontalDivider()
-            Text("Saved ${form.animal.label} foods", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Saved ${form.animal.label} foods",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+            )
 
             if (foods.isEmpty()) {
-                Text("No ${form.animal.label} foods saved yet.", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "No ${form.animal.label} foods saved yet.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(foods, key = { it.id }) { food ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                    ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(16.dp),
+                                .padding(start = 16.dp, top = 8.dp, bottom = 8.dp, end = 4.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(food.name, style = MaterialTheme.typography.bodyLarge)
+                                Text(food.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                                 Text(
                                     "${food.kcalPerGram.format(3)} kcal/g",
                                     style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            TextButton(onClick = { viewModel.remove(food.id) }) { Text("Remove") }
+                            IconButton(onClick = { viewModel.remove(food.id) }) {
+                                Icon(
+                                    Icons.Filled.Delete,
+                                    contentDescription = "Remove ${food.name}",
+                                    tint = MaterialTheme.colorScheme.error,
+                                )
+                            }
                         }
                     }
                 }
