@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.animal_food_calc.data.FoodRepository
 import com.example.animal_food_calc.domain.AnimalType
 import com.example.animal_food_calc.domain.Food
+import com.example.animal_food_calc.domain.StandardFood
+import com.example.animal_food_calc.ui.common.format
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +24,8 @@ data class FoodFormState(
     val animal: AnimalType = AnimalType.DOG,
     val name: String = "",
     val kcalPerGram: String = "",
+    /** The standard food picked in the dropdown, if any. Only used to show the selection. */
+    val standardFood: StandardFood? = null,
 ) {
     val kcalValue: Double? get() = kcalPerGram.toDoubleOrNull()?.takeIf { it > 0 }
     val canSave: Boolean get() = name.isNotBlank() && kcalValue != null
@@ -43,7 +47,15 @@ class FoodViewModel @Inject constructor(
         .flatMapLatest { repository.foods(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), repository.foods(_form.value.animal).value)
 
-    fun onAnimalChange(animal: AnimalType) = _form.update { it.copy(animal = animal) }
+    // Changing animal clears the picked standard food (the typed name and kcal stay).
+    fun onAnimalChange(animal: AnimalType) = _form.update {
+        if (it.animal == animal) it else it.copy(animal = animal, standardFood = null)
+    }
+
+    /** Fills the name and kcal fields from a standard food. Nothing is saved until [save]. */
+    fun onStandardFoodSelected(food: StandardFood) = _form.update {
+        it.copy(name = food.name, kcalPerGram = food.kcalPerGram.format(3), standardFood = food)
+    }
 
     fun onNameChange(value: String) = _form.update { it.copy(name = value) }
 

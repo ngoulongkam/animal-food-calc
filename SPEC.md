@@ -8,6 +8,7 @@ Functional spec for the calculations and the screen outputs. See `CLAUDE.md` for
 | Field | Type | Validation |
 |---|---|---|
 | Animal toggle | **Dog / Cat** toggle | one is always selected (default Dog) |
+| Standard food | searchable dropdown (optional, section 1.1) | none; picking one fills the two fields below |
 | Food name | text | not blank |
 | kcal per gram | decimal | greater than 0 |
 
@@ -17,6 +18,72 @@ Functional spec for the calculations and the screen outputs. See `CLAUDE.md` for
 - The saved list is displayed at the **bottom of the Food screen**, one row per food showing name and kcal per gram. The list shown follows the toggle (Dog toggle shows the Dog list, Cat toggle shows the Cat list).
 - Each row has a **Remove** button that deletes the food from that animal's list.
 - Both lists are persisted in SharedPreferences.
+- Foods can still be entered manually by typing the name and kcal per gram, exactly as before. The standard food dropdown is an optional shortcut.
+
+### 1.1 Standard foods
+A built-in list of standard foods, each with a **name** and **kcal per gram**. There is one list for Dog and one for Cat. The list shown follows the Dog / Cat toggle, and changing the toggle clears any standard food that was picked.
+
+**Dropdown**
+- Shown on the Food screen above the Food name field, labelled "Standard food".
+- When expanded, it shows a **text field at the top** and the list of standard foods for the selected animal below it.
+- Typing in the text field **filters the list** to the foods whose name **begins with** the typed text, ignoring upper/lower case. Example: typing "Roy" leaves only names starting with "Roy", such as "Royal Canin".
+- Clearing the text field shows the whole list again. If nothing matches, the list shows "No matching foods".
+- The list is sorted alphabetically.
+
+**Picking a standard food**
+- Selecting a food closes the dropdown and **fills the Food name and kcal per gram fields** with that food's values.
+- The filled fields can still be edited before saving (for example to change the name).
+- The food is only added to the saved list when **Save** is pressed, using the normal rules above. A standard food is not saved automatically.
+- Standard foods are read-only. They are not shown in, and cannot be removed from, the saved list, and saving a copy does not change the standard list.
+- Saving the same standard food twice is allowed (no duplicate check).
+
+**Data**
+- The standard foods are bundled with the app (not entered by the user and not stored in SharedPreferences).
+- The Dog and Cat lists are in section 1.2. Names start with the brand so that searching by brand works.
+
+### 1.2 Standard food lists
+
+**Dog** (Royal Canin, Purina Canine, Hills Canine, Burns, Chappie, Cooked in House)
+| Name | kcal per gram |
+|---|---|
+| Royal Canin Gastrointestinal Dry | 4.1 |
+| Royal Canin Gastrointestinal Tin | 0.94 |
+| Royal Canin Gastrointestinal Tin Loaf | 1.1 |
+| Royal Canin Recovery Liquid 200ml | 1.0 |
+| Royal Canin Recovery Ultra Soft Mousse 195g Can | 1.15 |
+| Purina Canine EN Gastrointestinal Dry | 3.7 |
+| Purina Canine EN Gastrointestinal Wet | 1.1 |
+| Hill I/D Gastrointestinal Biome Chicken Tin | 0.86 |
+| Hill I/D Digestive Care Dry | 3.5 |
+| Hills A/D Wet Tin | 1.17 |
+| Burns Wild Fish with Carrots and Rice | 0.91 |
+| Burns Lamb with Carrot and Rice | 0.9 |
+| Chappie Original Wet | 1.18 |
+| Freshly Cooked Chicken | 1.17 |
+| Freshly Cooked Fish | 0.64 |
+
+**Cat** (Royal Canin Feline, Purina Feline Diets, Hills Feline Diets, Applaws, Felix, Cooked in House)
+| Name | kcal per gram |
+|---|---|
+| Royal Canin Feline Gastrointestinal Dry | 4.0 |
+| Royal Canin Feline Gastrointestinal Pouch 85g | 0.9 |
+| Royal Canin Feline Sensitivity Control Dry | 3.49 |
+| Royal Canin Feline Sensitivity Control Chicken (Gravy) 85g | 0.96 |
+| Royal Canin Feline Recovery Ultra Soft Mousse 195g Can | 1.15 |
+| Purina Feline EN Gastrointestinal Dry | 4.1 |
+| Purina Feline EN Gastrointestinal Wet Can | 1.0 |
+| Purina Feline EN Gastrointestinal Wet Pouch Chicken/Salmon | 1.1 |
+| Purina Feline EN Gastrointestinal Mousse | 1.0 |
+| Hills Gastrointestinal Biome Wet Pouch | 0.96 |
+| Hills Gastrointestinal Biome Digestive Care Dry | 3.8 |
+| Hills A/D Wet Tin | 1.17 |
+| Applaws Chicken Breast in Broth | 0.82 |
+| Applaws Chicken Breast with Pumpkin in Broth | 0.57 |
+| Applaws Ocean Fish in Broth | 0.95 |
+| Felix Meat Flavours in Gravy | 0.71 |
+| Felix Meat Flavours in Jelly | 0.73 |
+| Freshly Cooked Chicken | 1.17 |
+| Freshly Cooked Fish | 0.64 |
 
 ## 2. Calculation screens (Dog and Cat)
 
@@ -97,3 +164,8 @@ Cat, 4 kg, Neutered Adult (1.2), one food at 100% with 4.0 kcal/g.
 1. The 98 g in the first dog example was a typo. The correct result is **95 g**.
 2. Cats use the same RER formula as dogs (`30 x kg + 70`).
 3. No migration of foods saved by earlier versions of the app is needed (the app will be reinstalled).
+
+## 5. Decisions on the standard foods
+1. Matching is **begins with** the typed text, as in the "Roy" example. Typing "Canin" does not find "Royal Canin".
+2. Dog and Cat have separate lists. Foods that are the same for both (Hills A/D Wet Tin, Freshly Cooked Chicken, Freshly Cooked Fish) are listed in both.
+3. Typos in the supplied lists were corrected: "Applaw" -> "Applaws", "Pumplin" -> "Pumpkin", "Glavours" -> "Flavours", "0/73" -> 0.73 and "195k Can" -> "195g Can".

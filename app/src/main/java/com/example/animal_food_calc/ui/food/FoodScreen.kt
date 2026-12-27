@@ -1,6 +1,23 @@
 package com.example.animal_food_calc.ui.food
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import com.example.animal_food_calc.domain.StandardFood
+import com.example.animal_food_calc.domain.StandardFoods
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,6 +72,11 @@ fun FoodScreen(onBack: () -> Unit, viewModel: FoodViewModel = hiltViewModel()) {
                     ) { Text(animal.label) }
                 }
             }
+            StandardFoodDropdown(
+                foods = StandardFoods.forAnimal(form.animal),
+                selected = form.standardFood,
+                onSelect = viewModel::onStandardFoodSelected,
+            )
             OutlinedTextField(
                 value = form.name,
                 onValueChange = viewModel::onNameChange,
@@ -108,5 +130,85 @@ fun FoodScreen(onBack: () -> Unit, viewModel: FoodViewModel = hiltViewModel()) {
                 }
             }
         }
+    }
+}
+
+/** Dropdown with a search field at the top; typing filters the list to names beginning with the text. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun StandardFoodDropdown(
+    foods: List<StandardFood>,
+    selected: StandardFood?,
+    onSelect: (StandardFood) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    val matches = StandardFoods.filter(foods, query)
+
+    Box(modifier = Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = selected?.name.orEmpty(),
+            onValueChange = {},
+            readOnly = true,
+            label = { Text("Standard food") },
+            placeholder = { Text("Choose a standard food (optional)") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Transparent layer so a tap anywhere on the field opens the menu (a read-only field swallows taps).
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable {
+                    query = ""
+                    expanded = true
+                },
+        )
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.fillMaxWidth(0.9f),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                label = { Text("Search by name") },
+                singleLine = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .focusRequester(focusRequester),
+            )
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 280.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                if (matches.isEmpty()) {
+                    DropdownMenuItem(text = { Text("No matching foods") }, onClick = {}, enabled = false)
+                }
+                matches.forEach { food ->
+                    DropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(food.name)
+                                Text(
+                                    "${food.kcalPerGram.format(3)} kcal/g",
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        },
+                        onClick = {
+                            onSelect(food)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+    LaunchedEffect(expanded) {
+        if (expanded) focusRequester.requestFocus()
     }
 }

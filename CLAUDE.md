@@ -24,6 +24,7 @@ Three buttons centered on screen: **Dog**, **Cat**, **Food**. Dog and Cat open t
 - Food name (text field)
 - kcal per gram (decimal number field)
 - Dog / Cat toggle: foods are saved to separate Dog and Cat lists
+- Searchable "Standard food" dropdown (built-in Dog/Cat foods, filtered by name prefix) that fills the name and kcal fields; see `SPEC.md` section 1.1
 - **Save** button: adds the food to the selected animal's list
 - Saved foods list for the selected animal shown at the bottom of the screen (persisted), with a Remove button per food
 
@@ -82,4 +83,4 @@ Rules:
 ```
 
 ## Open items
-None. Decisions are recorded in section 4 of `SPEC.md`.
+Decisions are in section 4 of `SPEC.md`; standard food lists are in section 1.2.
