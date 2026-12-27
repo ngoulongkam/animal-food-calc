@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="108" height="108" viewBox="0 0 108 108">
+  <clipPath id="rnd"><rect width="108" height="108" rx="24"/></clipPath>
+  <g clip-path="url(#rnd)"><image href="ic_launcher_background.svg" width="108" height="108"/><image href="ic_launcher_foreground.svg" width="108" height="108"/></g>
+</svg>
